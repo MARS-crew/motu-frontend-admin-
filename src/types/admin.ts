@@ -25,7 +25,14 @@ export type AdminAccountFilters = {
 
 // 백엔드 관리자 활동 이력 enum 과 같은 값을 씁니다.
 export type ActivityTargetType =
-  'LISTING_APPLICATION' | 'STOCK' | 'USER' | 'ADMIN' | 'NOTICE' | 'INQUIRY' | 'ANOMALY';
+  | 'LISTING_APPLICATION'
+  | 'STOCK'
+  | 'USER'
+  | 'POINT_SETTING'
+  | 'ADMIN'
+  | 'NOTICE'
+  | 'INQUIRY'
+  | 'ANOMALY';
 
 export type ActivityAction =
   | 'LISTING_REVIEW_START'
@@ -41,6 +48,7 @@ export type ActivityAction =
   | 'USER_UNLOCK'
   | 'POINT_GRANT'
   | 'POINT_RECALL'
+  | 'INITIAL_GRANT_UPDATE'
   | 'ADMIN_CREATE'
   | 'ADMIN_STATUS_CHANGE'
   | 'NOTICE_PUBLISH'
