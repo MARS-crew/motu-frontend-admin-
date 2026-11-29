@@ -62,7 +62,12 @@ export const initialPointsSchema = z.object({
     .string()
     .trim()
     .min(1, '변경 금액 입력은 필수입니다.')
-    .refine(isPositiveInteger, '변경 금액은 0P보다 큰 숫자로 입력해 주세요.'),
+    .refine(isPositiveInteger, '변경 금액은 0P보다 큰 숫자로 입력해 주세요.')
+    // 서버가 받는 정수 상한(JS 안전한 정수)을 넘으면 금액이 바뀌어 저장될 수 있어 막습니다.
+    .refine(
+      (value) => Number.isSafeInteger(toPointNumber(value)),
+      '입력할 수 있는 최대 금액을 넘었습니다.',
+    ),
   reason: reasonSchema,
 });
 
