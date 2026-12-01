@@ -24,7 +24,7 @@ export type AdminCreateForm = z.infer<typeof adminCreateSchema>;
 
 // ADM-ACC-02 관리자 계정 상태 변경 (사유 필수)
 export const adminStatusSchema = z.object({
-  status: z.enum(['ACTIVE', 'SUSPENDED']),
+  status: z.enum(['ACTIVE', 'BLOCKED']),
   reason: z
     .string()
     .trim()

@@ -5,27 +5,38 @@ import type {
   ActivityResult,
   ActivityTargetType,
   AdminAccountStatus,
+  ChangeableAdminAccountStatus,
 } from '@/types/admin';
 
 export const ADMIN_STATUS_LABELS: Record<AdminAccountStatus, string> = {
   ACTIVE: '정상',
-  SUSPENDED: '정지',
+  BLOCKED: '정지',
+  LOCKED: '잠금',
+  WITHDRAWN: '탈퇴',
 };
 
 export const ADMIN_STATUS_TONES: Record<AdminAccountStatus, BadgeTone> = {
   ACTIVE: 'success',
-  SUSPENDED: 'danger',
+  BLOCKED: 'danger',
+  LOCKED: 'danger',
+  WITHDRAWN: 'muted',
 };
 
-export const ADMIN_STATUS_OPTIONS: SelectOption<AdminAccountStatus>[] = [
+// 상태 변경 화면에서 고를 수 있는 상태 (정상·정지)
+export const ADMIN_STATUS_OPTIONS: SelectOption<ChangeableAdminAccountStatus>[] = [
   { value: 'ACTIVE', label: ADMIN_STATUS_LABELS.ACTIVE },
-  { value: 'SUSPENDED', label: ADMIN_STATUS_LABELS.SUSPENDED },
+  { value: 'BLOCKED', label: ADMIN_STATUS_LABELS.BLOCKED },
 ];
 
+// 목록 검색 조건 (서버가 거르는 정상·정지·잠금)
 export const ADMIN_STATUS_FILTER_OPTIONS: SelectOption<AdminAccountStatus | 'ALL'>[] = [
   { value: 'ALL', label: '전체' },
   ...ADMIN_STATUS_OPTIONS,
+  { value: 'LOCKED', label: ADMIN_STATUS_LABELS.LOCKED },
 ];
+
+// 관리자 계정 목록 한 페이지 건수 (서버 최대 50)
+export const ADMIN_ACCOUNT_PAGE_SIZE = 10;
 
 export const ACTIVITY_TARGET_LABELS: Record<ActivityTargetType, string> = {
   LISTING_APPLICATION: '상장 신청',

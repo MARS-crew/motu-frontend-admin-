@@ -33,7 +33,7 @@ export const ROUTES = {
   // 공지 비공개·삭제 확인 (ADM-NTC-04)
   NOTICE_DELETE: '/notices/:noticeId/delete',
   ADMINS: '/admins',
-  // 관리자 계정 생성·상태 변경 (ADM-ACC-02), ?target=아이디
+  // 관리자 계정 생성·상태 변경 (ADM-ACC-02), ?target=관리자 user_id
   ADMIN_MANAGE: '/admins/manage',
   MEMBERS: '/members',
   // 초기 지급 포인트 설정 (ADM-MBR-03)
@@ -89,5 +89,6 @@ export const getMemberUnlockPath = (memberId: string) =>
 export const getMemberPointsPath = (memberId: string) =>
   withParam(ROUTES.MEMBER_POINTS, 'memberId', memberId);
 
-export const getAdminManagePath = (loginId: string) =>
-  `${ROUTES.ADMIN_MANAGE}?target=${encodeURIComponent(loginId)}`;
+// 상태 변경 대상은 관리자 user_id 로 넘깁니다.
+export const getAdminManagePath = (adminId: string) =>
+  `${ROUTES.ADMIN_MANAGE}?target=${encodeURIComponent(adminId)}`;
