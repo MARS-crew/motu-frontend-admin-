@@ -132,7 +132,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.MONITORING_METRICS,
             element: <ServiceMetricsPage />,
-            handle: title('서비스 주요 지표'),
+            handle: {
+              title: '서비스 주요 지표',
+              action: { label: '거래·주문 목록', to: ROUTES.MONITORING },
+            },
           },
           {
             path: ROUTES.ACTIVITY_LOGS,
