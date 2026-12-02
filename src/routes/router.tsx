@@ -48,16 +48,15 @@ export const router = createBrowserRouter([
       // 로그인 전에만 접근
       {
         element: <PublicOnlyRoute />,
-        children: [
-          { path: ROUTES.LOGIN, element: <LoginPage />, handle: title('관리자 로그인') },
-          {
-            path: ROUTES.PASSWORD_RESET,
-            element: <PasswordResetRequestPage />,
-            handle: title('비밀번호 재설정'),
-          },
-        ],
+        children: [{ path: ROUTES.LOGIN, element: <LoginPage />, handle: title('관리자 로그인') }],
       },
-      // 로그인 여부와 관계없이 접근 (메일 링크, 차단 안내)
+      // 로그인 여부와 관계없이 접근 (비밀번호 재설정, 메일 링크, 차단 안내)
+      // 로그인한 채 만료된 메일 링크를 열어도 재설정 요청 화면에서 안내를 볼 수 있어야 합니다.
+      {
+        path: ROUTES.PASSWORD_RESET,
+        element: <PasswordResetRequestPage />,
+        handle: title('비밀번호 재설정'),
+      },
       {
         path: ROUTES.PASSWORD_RESET_CONFIRM,
         element: <PasswordResetConfirmPage />,
