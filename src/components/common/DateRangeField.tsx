@@ -4,6 +4,7 @@ import { DateField } from '@/components/common/DateField';
 import type { DateRange } from '@/components/common/DateRangePicker';
 import { DateRangePicker } from '@/components/common/DateRangePicker';
 import { useDismiss } from '@/hooks/useDismiss';
+import { cn } from '@/utils/cn';
 import { formatDateRange } from '@/utils/date';
 
 type DateRangeFieldProps = {
@@ -14,6 +15,9 @@ type DateRangeFieldProps = {
   id?: string;
   placeholder?: string;
   maxDate?: Date;
+  // 선택한 기간 표시 형식 (기본: 2026.08.05~09.03)
+  formatValue?: (start: Date, end: Date) => string;
+  className?: string;
 };
 
 // 기간 입력 박스입니다. 누르면 아래에 시작·종료일 달력 팝오버를 엽니다.
@@ -24,6 +28,8 @@ export function DateRangeField({
   id,
   placeholder = '전체 기간',
   maxDate,
+  formatValue = formatDateRange,
+  className,
 }: DateRangeFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,7 +43,7 @@ export function DateRangeField({
     setIsOpen(false);
   };
 
-  const displayValue = value.start && value.end ? formatDateRange(value.start, value.end) : '';
+  const displayValue = value.start && value.end ? formatValue(value.start, value.end) : '';
 
   return (
     <div ref={containerRef} className="relative">
@@ -47,7 +53,7 @@ export function DateRangeField({
         placeholder={placeholder}
         aria-expanded={isOpen}
         onClick={handleToggle}
-        className={isOpen ? 'border-motu-black' : undefined}
+        className={cn(isOpen && 'border-motu-black', className)}
       />
       {isOpen && (
         <DateRangePicker

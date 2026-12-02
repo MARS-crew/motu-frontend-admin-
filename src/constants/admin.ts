@@ -5,32 +5,44 @@ import type {
   ActivityResult,
   ActivityTargetType,
   AdminAccountStatus,
+  ChangeableAdminAccountStatus,
 } from '@/types/admin';
 
 export const ADMIN_STATUS_LABELS: Record<AdminAccountStatus, string> = {
   ACTIVE: '정상',
-  SUSPENDED: '정지',
+  BLOCKED: '정지',
+  LOCKED: '잠금',
+  WITHDRAWN: '탈퇴',
 };
 
 export const ADMIN_STATUS_TONES: Record<AdminAccountStatus, BadgeTone> = {
   ACTIVE: 'success',
-  SUSPENDED: 'danger',
+  BLOCKED: 'danger',
+  LOCKED: 'danger',
+  WITHDRAWN: 'muted',
 };
 
-export const ADMIN_STATUS_OPTIONS: SelectOption<AdminAccountStatus>[] = [
+// 상태 변경 화면에서 고를 수 있는 상태 (정상·정지)
+export const ADMIN_STATUS_OPTIONS: SelectOption<ChangeableAdminAccountStatus>[] = [
   { value: 'ACTIVE', label: ADMIN_STATUS_LABELS.ACTIVE },
-  { value: 'SUSPENDED', label: ADMIN_STATUS_LABELS.SUSPENDED },
+  { value: 'BLOCKED', label: ADMIN_STATUS_LABELS.BLOCKED },
 ];
 
+// 목록 검색 조건 (서버가 거르는 정상·정지·잠금)
 export const ADMIN_STATUS_FILTER_OPTIONS: SelectOption<AdminAccountStatus | 'ALL'>[] = [
   { value: 'ALL', label: '전체' },
   ...ADMIN_STATUS_OPTIONS,
+  { value: 'LOCKED', label: ADMIN_STATUS_LABELS.LOCKED },
 ];
+
+// 관리자 계정 목록 한 페이지 건수 (서버 최대 50)
+export const ADMIN_ACCOUNT_PAGE_SIZE = 10;
 
 export const ACTIVITY_TARGET_LABELS: Record<ActivityTargetType, string> = {
   LISTING_APPLICATION: '상장 신청',
   STOCK: '상품',
   USER: '회원',
+  POINT_SETTING: '초기 지급 설정',
   ADMIN: '관리자 계정',
   NOTICE: '공지',
   INQUIRY: '계정·인증 문의',
@@ -51,6 +63,7 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   USER_UNLOCK: '계정 잠금 해제',
   POINT_GRANT: '포인트 지급',
   POINT_RECALL: '포인트 회수',
+  INITIAL_GRANT_UPDATE: '초기 지급액 변경',
   ADMIN_CREATE: '관리자 계정 생성',
   ADMIN_STATUS_CHANGE: '관리자 계정 상태 변경',
   NOTICE_PUBLISH: '공지 게시',
@@ -75,6 +88,7 @@ export const ACTIVITY_ACTIONS_BY_TARGET: Record<ActivityTargetType, ActivityActi
   ],
   STOCK: ['STOCK_UPDATE', 'STOCK_PAUSE', 'STOCK_RESUME', 'STOCK_CLOSE'],
   USER: ['USER_STATUS_CHANGE', 'USER_UNLOCK', 'POINT_GRANT', 'POINT_RECALL'],
+  POINT_SETTING: ['INITIAL_GRANT_UPDATE'],
   ADMIN: ['ADMIN_CREATE', 'ADMIN_STATUS_CHANGE'],
   NOTICE: ['NOTICE_PUBLISH', 'NOTICE_UPDATE', 'NOTICE_HIDE', 'NOTICE_DELETE'],
   INQUIRY: ['INQUIRY_START', 'INQUIRY_REPLY_DRAFT_SAVE', 'INQUIRY_REPLY_SEND'],

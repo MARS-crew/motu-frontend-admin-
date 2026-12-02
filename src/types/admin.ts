@@ -1,31 +1,88 @@
 import type { MonitoringPeriod } from '@/types/monitoring';
 
-// 모든 관리자 계정은 같은 ADMIN 권한을 갖습니다. (ACTIVE 정상, SUSPENDED 정지)
-export type AdminAccountStatus = 'ACTIVE' | 'SUSPENDED';
+// 모든 관리자 계정은 같은 ADMIN 권한을 갖습니다.
+// 백엔드 userStatus 와 같은 값입니다. (ACTIVE 정상, BLOCKED 정지, LOCKED 잠금, WITHDRAWN 탈퇴)
+export type AdminAccountStatus = 'ACTIVE' | 'LOCKED' | 'BLOCKED' | 'WITHDRAWN';
+
+// 관리자가 직접 바꿀 수 있는 상태입니다.
+export type ChangeableAdminAccountStatus = 'ACTIVE' | 'BLOCKED';
 
 export type AdminAccount = {
+  // 관리자 user_id (숫자 문자열)
   adminId: string;
   loginId: string;
   name: string;
-  email: string;
+  email: string | null;
   status: AdminAccountStatus;
-  // 담당 업무 (참고값)
-  duty: string;
-  // YYYY-MM-DD
+  // 담당 업무 (참고값), 없으면 null
+  duty: string | null;
+  // YYYY-MM-DDTHH:mm (KST)
   createdAt: string;
-  // YYYY-MM-DDTHH:mm, 로그인 이력이 없으면 null
+  // YYYY-MM-DDTHH:mm (KST), 로그인 이력이 없으면 null
   lastLoginAt: string | null;
+};
+
+// 하단 상세 패널 · 상태 변경 대상
+export type AdminAccountDetail = AdminAccount & {
+  // 임시 비밀번호 상태 (최초 로그인 후 비밀번호를 바꿔야 함)
+  isPasswordChangeRequired: boolean;
+  // 정지 계정이고 정지 기록이 있을 때만 값이 있습니다.
+  blockedReason: string | null;
+  blockedAt: string | null;
 };
 
 export type AdminAccountFilters = {
   // 아이디·이름·이메일
   keyword: string;
   status: AdminAccountStatus | 'ALL';
+  // 1부터
+  page: number;
+};
+
+// GET /admin/admin-accounts 목록 항목
+export type AdminAccountItem = {
+  userId: number;
+  loginId: string;
+  // 관리자명이 없는 seed 관리자는 닉네임, 그것도 없으면 아이디
+  name: string;
+  email: string | null;
+  userStatus: AdminAccountStatus;
+  duty: string | null;
+  // ISO 일시 (UTC)
+  createDate: string;
+  lastLoginDate: string | null;
+};
+
+// GET /admin/admin-accounts/{userId}
+export type AdminAccountResponse = AdminAccountItem & {
+  passwordChangeRequired: boolean;
+  blockedReason: string | null;
+  blockedDate: string | null;
+};
+
+export type AdminAccountsParams = {
+  keyword?: string;
+  status?: AdminAccountStatus;
+  page: number;
+  size: number;
+};
+
+// PATCH /admin/admin-accounts/{userId}/status (사유 1~200자)
+export type ChangeAdminStatusRequest = {
+  status: ChangeableAdminAccountStatus;
+  reason: string;
 };
 
 // 백엔드 관리자 활동 이력 enum 과 같은 값을 씁니다.
 export type ActivityTargetType =
-  'LISTING_APPLICATION' | 'STOCK' | 'USER' | 'ADMIN' | 'NOTICE' | 'INQUIRY' | 'ANOMALY';
+  | 'LISTING_APPLICATION'
+  | 'STOCK'
+  | 'USER'
+  | 'POINT_SETTING'
+  | 'ADMIN'
+  | 'NOTICE'
+  | 'INQUIRY'
+  | 'ANOMALY';
 
 export type ActivityAction =
   | 'LISTING_REVIEW_START'
@@ -41,6 +98,7 @@ export type ActivityAction =
   | 'USER_UNLOCK'
   | 'POINT_GRANT'
   | 'POINT_RECALL'
+  | 'INITIAL_GRANT_UPDATE'
   | 'ADMIN_CREATE'
   | 'ADMIN_STATUS_CHANGE'
   | 'NOTICE_PUBLISH'
