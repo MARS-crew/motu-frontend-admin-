@@ -5,6 +5,7 @@ import type {
   TradeTrendApiRange,
   TradeTrendResponse,
 } from '@/types/dashboard';
+import type { ServiceMetricsFilters, ServiceMetricsResponse } from '@/types/serviceMetrics';
 
 // 운영 지표 카드 (전일 마감 대비 증감 포함)
 export const getDashboardKpis = async () => {
@@ -24,5 +25,14 @@ export const getTradeTrend = async (params: TradeTrendParams) => {
   const { data } = await api.get<ApiResponse<TradeTrendResponse>>('/admin/dashboard/trade-trend', {
     params,
   });
+  return data.data;
+};
+
+// 서비스 주요 지표 (ADM-MON-03): 지표 카드 + 거래량·거래대금 그래프, 직전 동일 기간 포함
+export const getServiceMetrics = async (params: ServiceMetricsFilters) => {
+  const { data } = await api.get<ApiResponse<ServiceMetricsResponse>>(
+    '/admin/dashboard/service-metrics',
+    { params },
+  );
   return data.data;
 };

@@ -1,3 +1,4 @@
+import { getNiceStep } from '@/utils/chart';
 import { formatCompactKorean } from '@/utils/format';
 
 type BarChartProps = {
@@ -11,14 +12,6 @@ type BarChartProps = {
 const CHART_HEIGHT = 300;
 // Y축 눈금 간격 (위·가운데 2개·0, 3칸)
 const Y_TICK_COUNT = 3;
-
-// 눈금 간격을 1·2·4·5·10 × 10^n 중 가장 가까운 값으로 올립니다. → 29,600 → 40,000
-const getNiceStep = (rawStep: number) => {
-  if (rawStep <= 0) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const step = [1, 2, 4, 5, 10].find((multiplier) => multiplier * magnitude >= rawStep) ?? 10;
-  return step * magnitude;
-};
 
 // 대시보드 거래 추이 막대 차트입니다. 구간별 합계를 막대로 표시합니다.
 export function BarChart({ values, xLabels, label }: BarChartProps) {
