@@ -27,10 +27,11 @@ type TradingCardProps = {
   // 이상 거래 상세에서 진입한 경우 (중지하면 그 이상 거래를 처리완료로 바꿉니다)
   anomalyId?: number;
   onDone: () => void;
+  onCancel: () => void;
 };
 
 // 거래 중지: 미체결 주문 취소, 예약 포인트·수량 해제 후 신규 주문·체결 차단
-function PauseCard({ product, defaultReason, anomalyId, onDone }: TradingCardProps) {
+function PauseCard({ product, defaultReason, anomalyId, onDone, onCancel }: TradingCardProps) {
   const { mutate: pause, isPending, error } = usePauseProductMutation(Number(product.productId));
   const {
     register,
@@ -68,16 +69,21 @@ function PauseCard({ product, defaultReason, anomalyId, onDone }: TradingCardPro
           <p>예약 포인트·수량 해제</p>
         </Notice>
         {error && <Notice tone="danger">{getApiErrorMessage(error)}</Notice>}
-        <Button type="submit" variant="danger" disabled={isPending} className="w-full">
-          거래 중지
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" disabled={isPending} onClick={onCancel} className="flex-1">
+            취소
+          </Button>
+          <Button type="submit" variant="danger" disabled={isPending} className="flex-1">
+            거래 중지
+          </Button>
+        </div>
       </InfoCard>
     </form>
   );
 }
 
 // 거래 재개: 재개 시점부터 주문과 거래를 다시 허용
-function ResumeCard({ product, defaultReason, onDone }: TradingCardProps) {
+function ResumeCard({ product, defaultReason, onDone, onCancel }: TradingCardProps) {
   const { mutate: resume, isPending, error } = useResumeProductMutation(Number(product.productId));
   const {
     register,
@@ -106,9 +112,14 @@ function ResumeCard({ product, defaultReason, onDone }: TradingCardProps) {
         </Field>
         <Notice tone="success">재개 시점부터 24시간 거래를 다시 허용합니다.</Notice>
         {error && <Notice tone="danger">{getApiErrorMessage(error)}</Notice>}
-        <Button type="submit" disabled={isPending} className="w-full">
-          거래 재개
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" disabled={isPending} onClick={onCancel} className="flex-1">
+            취소
+          </Button>
+          <Button type="submit" disabled={isPending} className="flex-1">
+            거래 재개
+          </Button>
+        </div>
       </InfoCard>
     </form>
   );
@@ -124,8 +135,11 @@ export default function ProductTradingPage() {
   const { data: product } = useProductDetailQuery(Number(productId));
   if (!product) return <PlaceholderSection description="상장 상품을 불러오는 중입니다." />;
 
-  const handleDone = () =>
-    void navigate(state?.returnTo ?? getProductDetailPath(product.productId), { replace: true });
+  // 기본은 상품 상세로, 이상 거래 상세에서 들어왔으면 완료·취소 모두 그 화면으로 돌아갑니다.
+  const returnPath = state?.returnTo ?? getProductDetailPath(product.productId);
+  const handleDone = () => void navigate(returnPath, { replace: true });
+  // 취소하면 아무것도 요청하지 않으므로 상품 상태와 이상 거래의 '확인중'이 그대로 남습니다.
+  const handleCancel = () => void navigate(returnPath);
   const defaultReason = state?.reason ?? '';
 
   if (product.tradeStatus === 'ACTIVE') {
@@ -135,11 +149,19 @@ export default function ProductTradingPage() {
         defaultReason={defaultReason}
         anomalyId={state?.anomalyId}
         onDone={handleDone}
+        onCancel={handleCancel}
       />
     );
   }
   if (product.tradeStatus === 'PAUSED') {
-    return <ResumeCard product={product} defaultReason={defaultReason} onDone={handleDone} />;
+    return (
+      <ResumeCard
+        product={product}
+        defaultReason={defaultReason}
+        onDone={handleDone}
+        onCancel={handleCancel}
+      />
+    );
   }
   return (
     <PlaceholderSection
