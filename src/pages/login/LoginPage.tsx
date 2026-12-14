@@ -6,17 +6,14 @@ import { AuthCard } from '@/components/auth/AuthCard';
 import { Button } from '@/components/common/Button';
 import { Field } from '@/components/common/Field';
 import { TextInput } from '@/components/common/TextInput';
-import { AUTH_ACCOUNT_BLOCKED } from '@/constants/errorCodes';
 import { ROUTES } from '@/constants/routes';
 import { useLoginMutation } from '@/queries/useLoginMutation';
 import type { LoginForm } from '@/schemas/authSchema';
 import { loginSchema } from '@/schemas/authSchema';
-import type { BlockedAdminAccount } from '@/types/auth';
-import { getApiError } from '@/utils/apiError';
-import { getLoginErrorMessage } from '@/utils/authError';
+import { getBlockedAdminAccount, getLoginErrorMessage } from '@/utils/authError';
 
 // ADM-AUTH-01 관리자 로그인
-// - 관리자 계정 → 원래 보던 화면(없으면 대시보드), 임시 비밀번호 계정 → 최초 비밀번호 변경, 정지 계정 → 접근 차단 화면
+// - 관리자 계정 → 원래 보던 화면(없으면 대시보드), 임시 비밀번호 계정 → 최초 비밀번호 변경, 정지·탈퇴 계정 → 접근 차단 화면
 // - 일반 회원·잠긴 계정·비밀번호 오류는 비밀번호 칸 아래에 안내합니다.
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -33,10 +30,8 @@ export default function LoginPage() {
   const handleLogin = (form: LoginForm) =>
     login(form, {
       onError: (loginError) => {
-        if (getApiError(loginError)?.code !== AUTH_ACCOUNT_BLOCKED) return;
-        void navigate(ROUTES.BLOCKED, {
-          state: { status: 'SUSPENDED' } satisfies BlockedAdminAccount,
-        });
+        const blockedAccount = getBlockedAdminAccount(loginError);
+        if (blockedAccount) void navigate(ROUTES.BLOCKED, { state: blockedAccount });
       },
     });
 

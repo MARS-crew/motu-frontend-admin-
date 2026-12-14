@@ -1,6 +1,12 @@
-import { AUTH_ACCOUNT_LOCKED, AUTH_INVALID_CREDENTIALS } from '@/constants/errorCodes';
-import type { LoginFailureDetails } from '@/types/auth';
+import {
+  AUTH_ACCOUNT_BLOCKED,
+  AUTH_ACCOUNT_LOCKED,
+  AUTH_ADMIN_ACCOUNT_WITHDRAWN,
+  AUTH_INVALID_CREDENTIALS,
+} from '@/constants/errorCodes';
+import type { BlockedAccountDetails, BlockedAdminAccount, LoginFailureDetails } from '@/types/auth';
 import { getApiError, getApiErrorMessage } from '@/utils/apiError';
+import { formatDate } from '@/utils/date';
 
 // 일반 회원 계정으로 관리자 로그인을 시도한 경우입니다.
 export class NotAdminAccountError extends Error {
@@ -27,6 +33,20 @@ export const getLoginErrorMessage = (error: unknown) => {
       : apiError.message;
   }
   return getApiErrorMessage(error);
+};
+
+// 정지·탈퇴 관리자의 로그인 실패를 접근 차단 화면에 넘길 값으로 바꿉니다. 그 밖의 오류는 null 입니다.
+export const getBlockedAdminAccount = (error: unknown): BlockedAdminAccount | null => {
+  const apiError = getApiError(error);
+  if (apiError?.code === AUTH_ADMIN_ACCOUNT_WITHDRAWN) return { status: 'WITHDRAWN' };
+  if (apiError?.code !== AUTH_ACCOUNT_BLOCKED) return null;
+
+  const { reason, blockedDate } = (apiError.details ?? {}) as BlockedAccountDetails;
+  return {
+    status: 'SUSPENDED',
+    reason: reason ?? undefined,
+    processedAt: blockedDate ? formatDate(new Date(blockedDate)) : undefined,
+  };
 };
 
 // 링크 없이 새 비밀번호 화면에 들어온 경우의 안내입니다. (서버의 만료·사용 링크 문구와 같게 맞춥니다)
