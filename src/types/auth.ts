@@ -38,12 +38,19 @@ export type LoginFailureDetails = {
   maxFailCount?: number;
 };
 
+// 정지된 관리자가 맞는 비밀번호로 로그인했을 때만 error.details 로 내려옵니다. (정지 기록이 없으면 null)
+export type BlockedAccountDetails = {
+  reason?: string | null;
+  // ISO, UTC
+  blockedDate?: string | null;
+};
+
 // 관리자 접근 차단 화면(ADM-AUTH-01-E01)에 넘기는 계정 상태입니다.
 export type BlockedAdminStatus = 'SUSPENDED' | 'WITHDRAWN';
 
 export type BlockedAdminAccount = {
   status: BlockedAdminStatus;
-  // 로그인 API 는 정지 사유·처리일을 내려주지 않아 값이 없으면 표시하지 않습니다.
+  // 로그인 응답에만 있고 비밀번호 재설정 응답에는 없어, 값이 없으면 표시하지 않습니다.
   reason?: string;
   // YYYY.MM.DD
   processedAt?: string;
